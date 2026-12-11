@@ -20,17 +20,16 @@ jobs:
           password: ${{ secrets.DOCKER_PASSWORD }}
 
       - name: Build and publish
-        run:
-          registry: "umairregistry"
+        run: |
+          registry="umairregistry"
           sha=$(git rev-parse --short HEAD)
           primary_tag="${registry}/cicd_challenge:${sha}"
 
-          docker build -t $primary_tag -f Dockerfile .
+          docker build -t "$primary_tag" -f Dockerfile .
           docker push "${primary_tag}"
 
-          current_branch=$(git rev-parse --abbrev-ref HEAD)
-          if [ "$current_branch" == "main" ]; then
-          retention tag= "${registry}/cicd_challenge:rc-${sha}"
-          docker tag $primary_tag $retention_tag
-          docker push $retention_tag
-          else
+          if [ "$GITHUB_REF_NAME" = "main" ]; then
+            retention_tag="${registry}/cicd_challenge:rc-${sha}"
+            docker tag "$primary_tag" "$retention_tag"
+            docker push "$retention_tag"
+          fi
