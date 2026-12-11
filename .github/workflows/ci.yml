@@ -5,7 +5,7 @@ on: push
 jobs:
   build-and-publish:
     runs-on: ubuntu-latest
-    permisssions:
+    permissions:
       id-token: write
       contents: write
 
